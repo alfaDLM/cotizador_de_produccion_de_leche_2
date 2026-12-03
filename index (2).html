@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holstein AI — Gestión de Producción y Rentabilidad Lechera</title>
+  <style>
+    :root {
+      --green-dark: #14532d;
+      --green-primary: #1b6b3a;
+      --green-mid: #2e8b57;
+      --green-light: #e8f5e9;
+      --green-tint: #f3faf4;
+      --green-border: #bbf7d0;
+      --bg-page: #f5f8f6;
+      --bg-card: #ffffff;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --border-soft: #d1d5db;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #991b1b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 4px 12px rgba(20, 83, 45, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-primary) 100%);
+      color: #ffffff;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 4px solid #86efac;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: #dcfce7;
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.65rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .price-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .price-box input {
+      width: 92px;
+      padding: 0.35rem 0.5rem;
+      border-radius: 8px;
+      border: 1px solid #86efac;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: #ffffff;
+      text-align: right;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background-color 0.18s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--green-dark);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #0f3f22;
+    }
+
+    .btn-light {
+      background-color: #ffffff;
+      color: var(--green-dark);
+    }
+
+    .btn-light:hover {
+      background-color: var(--green-light);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--green-dark);
+      border: 1px solid var(--green-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--green-light);
+    }
+
+    .btn-danger {
+      background-color: #fee2e2;
+      color: #991b1b;
+      padding: 0.3rem 0.55rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-danger:hover {
+      background-color: #fecaca;
+    }
+
+    .btn-edit {
+      background-color: var(--green-light);
+      color: var(--green-dark);
+      padding: 0.3rem 0.55rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-edit:hover {
+      background-color: #bbf7d0;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 1.25rem auto 2.5rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .notice-banner {
+      background-color: var(--green-light);
+      border: 1px solid var(--green-border);
+      border-left: 5px solid var(--green-primary);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.83rem;
+      color: var(--green-dark);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid #e5e7eb;
+      box-shadow: var(--shadow-sm);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid #f0f4f1;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.8rem;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .field input,
+    .field select {
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background-color: #ffffff;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--green-primary);
+      box-shadow: 0 0 0 3px rgba(27, 107, 58, 0.14);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid #e5e7eb;
+      border-top: 4px solid var(--green-primary);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.highlight {
+      background: linear-gradient(180deg, #ffffff 0%, var(--green-tint) 100%);
+      border-top-color: var(--green-dark);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      margin: 0.25rem 0;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .grid-form-alerts {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2,
+      .grid-form-alerts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.95rem;
+      align-items: center;
+    }
+
+    .msg-box {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .msg-error {
+      display: block;
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+    }
+
+    .msg-success {
+      display: block;
+      background-color: var(--green-light);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+    }
+
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .alert-item {
+      padding: 0.72rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      border-left: 4px solid var(--green-primary);
+      background-color: var(--green-tint);
+    }
+
+    .alert-item.warn {
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid #d97706;
+      color: var(--amber-text);
+    }
+
+    .alert-item.danger {
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid #dc2626;
+      color: var(--red-text);
+    }
+
+    .alert-item strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .rec-box {
+      margin-top: 0.85rem;
+      padding: 0.8rem 0.95rem;
+      background-color: #ffffff;
+      border: 1px dashed var(--green-mid);
+      border-radius: 10px;
+    }
+
+    .rec-box h4 {
+      font-size: 0.85rem;
+      color: var(--green-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .rec-box ul {
+      padding-left: 1.15rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 265px;
+      display: block;
+    }
+
+    .fin-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 0.35rem;
+    }
+
+    .fin-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 20px;
+      background-color: #eef2ef;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background-color: var(--green-light);
+      color: var(--green-dark);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.62rem 0.7rem;
+      border-bottom: 2px solid var(--green-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.58rem 0.7rem;
+      border-bottom: 1px solid #eef2f0;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background-color: #f9fcf9;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 1rem;
+      border-top: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">H·AI</div>
+        <div>
+          <h1>Holstein AI</h1>
+          <p>Holstein Lechera del Valle S.A. de C.V. · Jalisco, México · Control de Producción y Rentabilidad</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="price-box">
+          <label for="salePriceInput">Precio de venta ($ MXN/L):</label>
+          <input type="number" id="salePriceInput" step="0.10" min="0.10" value="12.50" />
+        </div>
+        <button type="button" class="btn btn-light" id="btnResetDemo" title="Restaurar los 632 registros demostrativos originales">
+          Restaurar datos demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notice-banner">
+      <div>
+        <strong>Aviso de datos demostrativos y almacenamiento local:</strong> Los valores iniciales corresponden a datos simulados de 4 vacas Holstein (18,205.5 L históricos; $12.50 MXN/L de referencia) con fines administrativos y educativos. Los registros nuevos o modificados se guardan en el almacenamiento local de este navegador (<code>localStorage</code>), permanecen únicamente en este dispositivo y no se sincronizan con otros equipos.
+      </div>
+      <span class="badge-pill" id="recordCounterBadge">632 registros activos</span>
+    </div>
+
+    <section class="card" aria-label="Filtros de consulta">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Filtros de Consulta</h2>
+          <p class="card-subtitle">Filtra los indicadores, gráficas y registros por vaca o rango de fechas</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="btnClearFilters">Ver todo el historial</button>
+      </div>
+      <div class="filters-grid">
+        <div class="field">
+          <label for="filterCow">Filtrar por vaca</label>
+          <select id="filterCow">
+            <option value="TODAS">Todas las vacas (Hato completo)</option>
+            <option value="Vaca 01">Vaca 01</option>
+            <option value="Vaca 02">Vaca 02</option>
+            <option value="Vaca 03">Vaca 03</option>
+            <option value="Vaca 04">Vaca 04</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterStart">Fecha inicial</label>
+          <input type="date" id="filterStart" />
+        </div>
+        <div class="field">
+          <label for="filterEnd">Fecha final</label>
+          <input type="date" id="filterEnd" />
+        </div>
+        <div class="field">
+          <label for="quickPeriod">Periodo rápido</label>
+          <select id="quickPeriod">
+            <option value="ALL">Todo el periodo disponible</option>
+            <option value="LAST7">Últimos 7 días registrados</option>
+            <option value="LAST30">Últimos 30 días registrados</option>
+            <option value="Q1">Primer Trimestre (Ene–Mar 2026)</option>
+            <option value="Q2">Segundo Trimestre (Abr–Jun 2026)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Indicadores clave de desempeño">
+      <article class="kpi-card highlight">
+        <div class="kpi-label">Producción Total de Leche</div>
+        <div class="kpi-value" id="kpiTotalLiters">18,205.50 L</div>
+        <div class="kpi-meta" id="kpiAvgMeta">Promedio: 28.81 L/registro · 115.22 L/día</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">Costo Promedio por Litro</div>
+        <div class="kpi-value" id="kpiCostPerLiter">$4.12 MXN</div>
+        <div class="kpi-meta" id="kpiTotalCostMeta">Costo total: $75,003.11 MXN</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">Ingresos por Venta</div>
+        <div class="kpi-value" id="kpiTotalRevenue">$227,568.75 MXN</div>
+        <div class="kpi-meta" id="kpiPriceMeta">Calculado a $12.50 MXN/L</div>
+      </article>
+
+      <article class="kpi-card highlight">
+        <div class="kpi-label">Utilidad Bruta</div>
+        <div class="kpi-value" id="kpiGrossProfit">$152,565.64 MXN</div>
+        <div class="kpi-meta" id="kpiMarginMeta">Margen bruto: 67.04% ($8.38 MXN/L)</div>
+      </article>
+    </section>
+
+    <section class="grid-form-alerts">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="formTitle">Registrar Producción Diaria</h2>
+            <p class="card-subtitle">Captura un nuevo ordeño diario o edita un registro existente</p>
+          </div>
+          <span class="badge-pill" id="editModeBadge" style="display:none; background:#fef3c7; color:#92400e;">Editando registro</span>
+        </div>
+
+        <form id="recordForm" novalidate>
+          <input type="hidden" id="editIndex" value="-1" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="inputCow">Vaca Holstein *</label>
+              <select id="inputCow" required>
+                <option value="Vaca 01">Vaca 01</option>
+                <option value="Vaca 02">Vaca 02</option>
+                <option value="Vaca 03">Vaca 03</option>
+                <option value="Vaca 04">Vaca 04</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inputDate">Fecha de registro *</label>
+              <input type="date" id="inputDate" required />
+            </div>
+
+            <div class="field">
+              <label for="inputLiters">Leche producida (Litros) *</label>
+              <input type="number" id="inputLiters" step="0.1" min="0.1" placeholder="Ej. 32.5" required />
+            </div>
+
+            <div class="field">
+              <label for="inputFeedKg">Alimento consumido (kg) *</label>
+              <input type="number" id="inputFeedKg" step="0.1" min="0.1" placeholder="Ej. 15.5" required />
+            </div>
+
+            <div class="field">
+              <label for="inputFeedCost">Costo del alimento ($ MXN) *</label>
+              <input type="number" id="inputFeedCost" step="0.01" min="0.01" placeholder="Ej. 105.40" required />
+            </div>
+
+            <div class="field">
+              <label for="inputOtherCost">Otros costos operativos ($ MXN) *</label>
+              <input type="number" id="inputOtherCost" step="0.01" min="0.01" placeholder="Ej. 18.00" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnSubmitForm">Guardar registro</button>
+            <button type="button" class="btn btn-outline" id="btnCancelEdit" style="display:none;">Cancelar edición</button>
+          </div>
+          <div id="formMessage" class="msg-box" role="alert"></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Alertas Administrativas y Eficiencia</h2>
+            <p class="card-subtitle">Detección automática de variaciones productivas y costos unitarios</p>
+          </div>
+        </div>
+        <div class="alert-list" id="alertsContainer"></div>
+        <div class="rec-box">
+          <h4>Recomendaciones prácticas de gestión</h4>
+          <ul id="recommendationsList"></ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Producción por Vaca y Costo Unitario</h2>
+            <p class="card-subtitle" id="cowLeaderSubtitle">Comparativa de volumen acumulado (L) y costo por litro ($ MXN/L)</p>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="cowBarCanvas" width="580" height="265"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Evolución de la Producción Diaria</h2>
+            <p class="card-subtitle">Tendencia diaria en litros en el periodo seleccionado</p>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="dailyLineCanvas" width="580" height="265"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Comparación de Costos, Ingresos y Utilidad Bruta</h2>
+            <p class="card-subtitle">Estructura financiera del periodo filtrado en pesos mexicanos (MXN)</p>
+          </div>
+        </div>
+
+        <div class="fin-bars">
+          <div>
+            <div class="fin-row-top">
+              <span>Ingresos por venta de leche</span>
+              <span id="finRevLabel" style="color: var(--green-dark);">$227,568.75 MXN (100%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="finRevBar" style="width: 100%; background: var(--green-primary);"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="fin-row-top">
+              <span>Costo total de producción (Alimento + Otros)</span>
+              <span id="finCostLabel" style="color: #b45309;">$75,003.11 MXN (32.96%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="finCostBar" style="width: 32.96%; background: #d97706;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="fin-row-top">
+              <span>Utilidad bruta generada</span>
+              <span id="finProfitLabel" style="color: var(--green-dark);">$152,565.64 MXN (67.04%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="finProfitBar" style="width: 67.04%; background: var(--green-dark);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #eef2ef; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; font-size: 0.83rem;">
+          <div>
+            <span style="color: var(--text-muted);">Costo de alimentación:</span><br />
+            <strong id="finFeedCost">$63,688.77 MXN (84.91% del costo)</strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted);">Otros costos operativos:</span><br />
+            <strong id="finOtherCost">$11,314.34 MXN (15.09% del costo)</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Desempeño Individual por Vaca</h2>
+            <p class="card-subtitle">Ranking de productividad, costo por litro y utilidad bruta</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vaca</th>
+                <th class="num">Producción (L)</th>
+                <th class="num">Prom. Diario</th>
+                <th class="num">Costo/L</th>
+                <th class="num">Ingresos</th>
+                <th class="num">Utilidad Bruta</th>
+              </tr>
+            </thead>
+            <tbody id="cowSummaryBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Bitácora de Registros Diarios</h2>
+          <p class="card-subtitle">Consulta, edita o elimina registros individuales (ordenados del más reciente al más antiguo)</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Vaca</th>
+              <th class="num">Leche (L)</th>
+              <th class="num">Alimento (kg)</th>
+              <th class="num">Costo Alim.</th>
+              <th class="num">Otros Costos</th>
+              <th class="num">Costo Total</th>
+              <th class="num">Costo/L</th>
+              <th class="num">Ingresos</th>
+              <th class="num">Utilidad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="pageInfo">Mostrando 1–15 de 632 registros</span>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-outline" id="btnPrevPage">Anterior</button>
+          <button type="button" class="btn btn-outline" id="btnNextPage">Siguiente</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Holstein AI · Holstein Lechera del Valle S.A. de C.V. · Jalisco, México · Herramienta demostrativa de apoyo administrativo (no sustituye asesoría veterinaria ni contable).
+  </footer>
+
+  <script>
+    const DEMO_RAW = [["2026-01-01","Vaca 01",34.5,15.73,106.96,19.5],["2026-01-01","Vaca 02",33.1,15.1,102.68,15.4],["2026-01-01","Vaca 03",29.2,14.81,100.71,17.97],["2026-01-01","Vaca 04",25.5,14.42,98.06,19.56],["2026-01-02","Vaca 01",34.1,16.4,111.52,18.94],["2026-01-02","Vaca 02",30.0,15.23,103.56,16.08],["2026-01-02","Vaca 03",30.5,15.19,103.29,17.63],["2026-01-02","Vaca 04",25.8,14.6,99.28,17.69],["2026-01-03","Vaca 01",33.2,15.68,106.62,19.06],["2026-01-03","Vaca 02",32.1,15.71,106.83,18.86],["2026-01-03","Vaca 03",32.6,15.53,105.6,16.98],["2026-01-03","Vaca 04",25.6,14.35,97.58,20.26],["2026-01-04","Vaca 01",33.7,15.62,106.22,16.35],["2026-01-04","Vaca 02",32.5,15.91,108.19,19.09],["2026-01-04","Vaca 03",27.8,14.7,99.96,18.23],["2026-01-04","Vaca 04",27.3,14.81,100.71,18.45],["2026-01-05","Vaca 01",35.1,16.25,110.5,18.58],["2026-01-05","Vaca 02",32.5,15.14,102.95,17.36],["2026-01-05","Vaca 03",28.1,14.46,98.33,17.45],["2026-01-05","Vaca 04",29.5,14.69,99.89,19.94],["2026-01-06","Vaca 01",31.0,15.2,103.36,18.33],["2026-01-06","Vaca 02",32.4,15.88,107.98,19.59],["2026-01-06","Vaca 03",28.3,14.56,99.01,19.72],["2026-01-06","Vaca 04",26.6,13.91,94.59,15.73],["2026-01-07","Vaca 01",32.3,15.78,107.3,18.28],["2026-01-07","Vaca 02",32.6,15.52,105.54,18.32],["2026-01-07","Vaca 03",30.0,14.99,101.93,18.91],["2026-01-07","Vaca 04",25.8,14.05,95.54,17.24],["2026-01-08","Vaca 01",31.8,15.67,106.56,17.06],["2026-01-08","Vaca 02",31.4,15.58,105.94,18.89],["2026-01-08","Vaca 03",30.0,15.07,102.48,17.15],["2026-01-08","Vaca 04",26.7,13.78,93.7,15.11],["2026-01-09","Vaca 01",31.6,15.1,102.68,18.8],["2026-01-09","Vaca 02",29.8,14.92,101.46,20.6],["2026-01-09","Vaca 03",28.2,14.96,101.73,16.13],["2026-01-09","Vaca 04",26.5,14.0,95.2,17.32],["2026-01-10","Vaca 01",35.2,15.64,106.35,18.87],["2026-01-10","Vaca 02",31.7,15.27,103.84,15.11],["2026-01-10","Vaca 03",29.0,14.69,99.89,18.47],["2026-01-10","Vaca 04",26.9,14.98,101.86,17.52],["2026-01-11","Vaca 01",32.0,15.6,106.08,18.44],["2026-01-11","Vaca 02",33.6,16.18,110.02,18.71],["2026-01-11","Vaca 03",31.3,14.97,101.8,16.72],["2026-01-11","Vaca 04",25.3,13.93,94.72,15.25],["2026-01-12","Vaca 01",34.8,16.08,109.34,15.06],["2026-01-12","Vaca 02",29.6,15.12,102.82,19.68],["2026-01-12","Vaca 03",32.2,16.6,112.88,18.83],["2026-01-12","Vaca 04",25.1,13.28,90.3,18.54],["2026-01-13","Vaca 01",32.4,15.48,105.26,16.78],["2026-01-13","Vaca 02",31.0,15.69,106.69,18.31],["2026-01-13","Vaca 03",28.5,14.41,97.99,14.65],["2026-01-13","Vaca 04",26.0,14.2,96.56,21.54],["2026-01-14","Vaca 01",33.9,16.3,110.84,17.0],["2026-01-14","Vaca 02",29.2,14.59,99.21,16.55],["2026-01-14","Vaca 03",32.4,15.34,104.31,19.68],["2026-01-14","Vaca 04",25.2,14.37,97.72,18.77],["2026-01-15","Vaca 01",33.4,15.83,107.64,16.69],["2026-01-15","Vaca 02",32.0,15.38,104.58,15.55],["2026-01-15","Vaca 03",26.6,14.41,97.99,21.16],["2026-01-15","Vaca 04",27.0,14.4,97.92,18.57],["2026-01-16","Vaca 01",35.9,16.47,112.0,17.18],["2026-01-16","Vaca 02",33.1,15.93,108.32,21.07],["2026-01-16","Vaca 03",29.0,14.45,98.26,15.26],["2026-01-16","Vaca 04",29.6,15.62,106.22,17.64],["2026-01-17","Vaca 01",33.0,16.27,110.64,15.79],["2026-01-17","Vaca 02",29.7,15.26,103.77,17.21],["2026-01-17","Vaca 03",28.7,14.76,100.37,18.68],["2026-01-17","Vaca 04",29.1,14.93,101.52,19.29],["2026-01-18","Vaca 01",30.1,15.1,102.68,16.31],["2026-01-18","Vaca 02",29.1,14.59,99.21,17.33],["2026-01-18","Vaca 03",30.2,14.68,99.82,18.06],["2026-01-18","Vaca 04",25.9,14.08,95.74,20.01],["2026-01-19","Vaca 01",34.5,16.56,112.61,17.69],["2026-01-19","Vaca 02",30.0,15.02,102.14,18.48],["2026-01-19","Vaca 03",29.0,14.5,98.6,18.18],["2026-01-19","Vaca 04",27.1,15.34,104.31,21.75],["2026-01-20","Vaca 01",32.1,15.46,105.13,15.07],["2026-01-20","Vaca 02",30.1,15.23,103.56,20.41],["2026-01-20","Vaca 03",27.4,14.3,97.24,13.71],["2026-01-20","Vaca 04",26.4,13.94,94.79,16.94],["2026-01-21","Vaca 01",32.1,15.53,105.6,14.48],["2026-01-21","Vaca 02",28.6,15.54,105.67,15.43],["2026-01-21","Vaca 03",26.8,15.04,102.27,23.81],["2026-01-21","Vaca 04",24.7,13.81,93.91,18.68],["2026-01-22","Vaca 01",36.5,16.18,110.02,17.51],["2026-01-22","Vaca 02",32.4,15.78,107.3,17.25],["2026-01-22","Vaca 03",28.4,14.27,97.04,17.52],["2026-01-22","Vaca 04",26.2,14.35,97.58,16.89],["2026-01-23","Vaca 01",34.3,16.4,111.52,18.31],["2026-01-23","Vaca 02",31.7,15.49,105.33,18.0],["2026-01-23","Vaca 03",27.4,14.64,99.55,17.81],["2026-01-23","Vaca 04",30.2,15.69,106.69,18.77],["2026-01-24","Vaca 01",32.2,15.19,103.29,20.38],["2026-01-24","Vaca 02",31.5,15.6,106.08,14.51],["2026-01-24","Vaca 03",30.2,15.3,104.04,15.78],["2026-01-24","Vaca 04",25.8,14.27,97.04,18.1],["2026-01-25","Vaca 01",33.0,15.72,106.9,17.5],["2026-01-25","Vaca 02",31.3,15.9,108.12,12.87],["2026-01-25","Vaca 03",28.2,14.77,100.44,18.59],["2026-01-25","Vaca 04",26.0,13.61,92.55,18.66],["2026-01-26","Vaca 01",36.4,15.97,108.6,19.73],["2026-01-26","Vaca 02",30.4,15.17,103.16,15.89],["2026-01-26","Vaca 03",28.0,15.12,102.82,19.17],["2026-01-26","Vaca 04",29.5,15.4,104.72,18.88],["2026-01-27","Vaca 01",36.4,16.66,113.29,19.66],["2026-01-27","Vaca 02",30.5,15.23,103.56,16.61],["2026-01-27","Vaca 03",30.2,14.73,100.16,19.56],["2026-01-27","Vaca 04",26.2,14.67,99.76,19.5],["2026-01-28","Vaca 01",36.5,16.79,114.17,14.86],["2026-01-28","Vaca 02",30.8,14.87,101.12,16.96],["2026-01-28","Vaca 03",31.1,15.57,105.88,16.6],["2026-01-28","Vaca 04",24.8,13.97,95.0,15.57],["2026-01-29","Vaca 01",32.3,15.72,106.9,20.31],["2026-01-29","Vaca 02",32.0,14.74,100.23,18.61],["2026-01-29","Vaca 03",28.6,14.94,101.59,21.23],["2026-01-29","Vaca 04",23.0,13.35,90.78,19.18],["2026-01-30","Vaca 01",30.7,15.77,107.24,18.74],["2026-01-30","Vaca 02",32.4,15.43,104.92,19.63],["2026-01-30","Vaca 03",30.3,15.25,103.7,18.47],["2026-01-30","Vaca 04",27.0,14.14,96.15,17.7],["2026-01-31","Vaca 01",33.1,15.92,108.26,20.0],["2026-01-31","Vaca 02",29.1,14.86,101.05,20.96],["2026-01-31","Vaca 03",27.2,14.2,96.56,18.4],["2026-01-31","Vaca 04",27.9,14.64,99.55,20.66],["2026-02-01","Vaca 01",34.8,16.45,111.86,19.11],["2026-02-01","Vaca 02",34.8,16.08,109.34,13.99],["2026-02-01","Vaca 03",31.2,15.2,103.36,18.22],["2026-02-01","Vaca 04",28.7,14.25,96.9,15.5],["2026-02-02","Vaca 01",30.6,14.95,101.66,18.88],["2026-02-02","Vaca 02",31.8,15.59,106.01,15.17],["2026-02-02","Vaca 03",24.5,13.91,94.59,17.06],["2026-02-02","Vaca 04",27.2,14.73,100.16,18.28],["2026-02-03","Vaca 01",34.6,16.19,110.09,19.06],["2026-02-03","Vaca 02",29.6,14.95,101.66,18.39],["2026-02-03","Vaca 03",29.8,14.92,101.46,19.04],["2026-02-03","Vaca 04",26.0,14.18,96.42,19.66],["2026-02-04","Vaca 01",29.9,14.62,99.42,15.04],["2026-02-04","Vaca 02",26.9,14.18,96.42,19.5],["2026-02-04","Vaca 03",27.9,14.71,100.03,20.18],["2026-02-04","Vaca 04",28.7,14.79,100.57,20.71],["2026-02-05","Vaca 01",33.4,15.55,105.74,16.81],["2026-02-05","Vaca 02",28.3,14.42,98.06,17.28],["2026-02-05","Vaca 03",29.7,15.64,106.35,15.24],["2026-02-05","Vaca 04",27.1,14.1,95.88,18.95],["2026-02-06","Vaca 01",33.0,15.12,102.82,19.86],["2026-02-06","Vaca 02",29.8,14.87,101.12,15.86],["2026-02-06","Vaca 03",27.2,14.63,99.48,17.62],["2026-02-06","Vaca 04",26.9,14.54,98.87,20.64],["2026-02-07","Vaca 01",32.6,15.16,103.09,20.13],["2026-02-07","Vaca 02",30.2,15.53,105.6,18.77],["2026-02-07","Vaca 03",28.1,14.8,100.64,21.9],["2026-02-07","Vaca 04",29.9,15.1,102.68,18.32],["2026-02-08","Vaca 01",35.0,15.9,108.12,18.67],["2026-02-08","Vaca 02",30.7,15.36,104.45,16.33],["2026-02-08","Vaca 03",25.6,13.41,91.19,15.77],["2026-02-08","Vaca 04",25.6,14.03,95.4,21.87],["2026-02-09","Vaca 01",35.0,15.86,107.85,18.7],["2026-02-09","Vaca 02",30.0,15.0,102.0,18.37],["2026-02-09","Vaca 03",29.3,14.83,100.84,20.13],["2026-02-09","Vaca 04",24.4,13.87,94.32,23.2],["2026-02-10","Vaca 01",33.5,16.37,111.32,18.18],["2026-02-10","Vaca 02",31.7,15.45,105.06,17.66],["2026-02-10","Vaca 03",26.9,14.57,99.08,16.3],["2026-02-10","Vaca 04",27.4,14.91,101.39,18.73],["2026-02-11","Vaca 01",32.6,15.83,107.64,17.38],["2026-02-11","Vaca 02",32.3,14.97,101.8,17.33],["2026-02-11","Vaca 03",24.9,13.45,91.46,20.73],["2026-02-11","Vaca 04",27.8,14.36,97.65,14.99],["2026-02-12","Vaca 01",28.1,14.49,98.53,22.84],["2026-02-12","Vaca 02",31.4,15.21,103.43,18.93],["2026-02-12","Vaca 03",25.6,14.03,95.4,18.2],["2026-02-12","Vaca 04",26.1,14.52,98.74,18.69],["2026-02-13","Vaca 01",34.2,15.78,107.3,19.8],["2026-02-13","Vaca 02",33.4,15.51,105.47,16.22],["2026-02-13","Vaca 03",30.5,15.14,102.95,20.81],["2026-02-13","Vaca 04",25.5,14.62,99.42,18.26],["2026-02-14","Vaca 01",33.5,16.42,111.66,17.28],["2026-02-14","Vaca 02",29.0,14.72,100.1,18.9],["2026-02-14","Vaca 03",25.5,14.33,97.44,16.92],["2026-02-14","Vaca 04",28.2,13.87,94.32,16.43],["2026-02-15","Vaca 01",30.2,14.85,100.98,18.5],["2026-02-15","Vaca 02",30.3,15.08,102.54,17.68],["2026-02-15","Vaca 03",28.5,14.42,98.06,19.41],["2026-02-15","Vaca 04",27.4,14.66,99.69,19.11],["2026-02-16","Vaca 01",33.5,16.58,112.74,17.83],["2026-02-16","Vaca 02",30.1,14.86,101.05,15.94],["2026-02-16","Vaca 03",26.0,13.91,94.59,17.86],["2026-02-16","Vaca 04",26.8,14.41,97.99,16.47],["2026-02-17","Vaca 01",34.5,16.35,111.18,17.68],["2026-02-17","Vaca 02",29.5,15.18,103.22,18.38],["2026-02-17","Vaca 03",25.7,14.13,96.08,18.52],["2026-02-17","Vaca 04",24.7,14.0,95.2,15.09],["2026-02-18","Vaca 01",35.2,16.68,113.42,17.49],["2026-02-18","Vaca 02",31.2,14.52,98.74,15.69],["2026-02-18","Vaca 03",27.6,14.2,96.56,19.43],["2026-02-18","Vaca 04",29.6,14.6,99.28,16.33],["2026-02-19","Vaca 01",33.3,16.39,111.45,15.56],["2026-02-19","Vaca 02",30.9,15.94,108.39,14.7],["2026-02-19","Vaca 03",25.9,14.05,95.54,16.96],["2026-02-19","Vaca 04",27.5,14.63,99.48,14.45],["2026-02-20","Vaca 01",33.8,15.73,106.96,20.55],["2026-02-20","Vaca 02",29.4,14.75,100.3,19.08],["2026-02-20","Vaca 03",29.4,15.12,102.82,14.63],["2026-02-20","Vaca 04",27.1,14.1,95.88,18.47],["2026-02-21","Vaca 01",30.5,15.37,104.52,16.39],["2026-02-21","Vaca 02",28.3,14.98,101.86,18.48],["2026-02-21","Vaca 03",27.0,14.95,101.66,17.12],["2026-02-21","Vaca 04",26.2,14.36,97.65,16.76],["2026-02-22","Vaca 01",33.7,15.73,106.96,17.18],["2026-02-22","Vaca 02",32.8,15.35,104.38,13.17],["2026-02-22","Vaca 03",30.8,16.17,109.96,17.19],["2026-02-22","Vaca 04",22.8,13.41,91.19,17.43],["2026-02-23","Vaca 01",32.5,15.26,103.77,19.16],["2026-02-23","Vaca 02",31.3,14.86,101.05,19.4],["2026-02-23","Vaca 03",31.5,15.49,105.33,17.33],["2026-02-23","Vaca 04",25.9,14.41,97.99,14.54],["2026-02-24","Vaca 01",33.1,15.65,106.42,21.7],["2026-02-24","Vaca 02",30.1,15.71,106.83,15.79],["2026-02-24","Vaca 03",29.0,14.99,101.93,16.26],["2026-02-24","Vaca 04",26.4,14.73,100.16,17.35],["2026-02-25","Vaca 01",29.9,15.07,102.48,16.2],["2026-02-25","Vaca 02",29.8,15.03,102.2,14.59],["2026-02-25","Vaca 03",25.2,14.21,96.63,16.95],["2026-02-25","Vaca 04",21.7,13.55,92.14,18.54],["2026-02-26","Vaca 01",31.6,14.99,101.93,19.67],["2026-02-26","Vaca 02",31.0,16.15,109.82,18.84],["2026-02-26","Vaca 03",28.6,14.73,100.16,19.63],["2026-02-26","Vaca 04",27.1,14.9,101.32,16.96],["2026-02-27","Vaca 01",32.0,15.37,104.52,19.58],["2026-02-27","Vaca 02",32.9,15.58,105.94,17.15],["2026-02-27","Vaca 03",28.5,14.68,99.82,19.9],["2026-02-27","Vaca 04",22.2,13.09,89.01,16.44],["2026-02-28","Vaca 01",28.8,14.5,98.6,16.17],["2026-02-28","Vaca 02",30.0,15.49,105.33,17.51],["2026-02-28","Vaca 03",26.2,14.24,96.83,20.1],["2026-02-28","Vaca 04",24.3,13.53,92.0,19.12],["2026-03-01","Vaca 01",32.4,15.85,107.78,17.97],["2026-03-01","Vaca 02",31.5,15.07,102.48,17.98],["2026-03-01","Vaca 03",27.6,14.15,96.22,14.87],["2026-03-01","Vaca 04",27.2,14.36,97.65,15.96],["2026-03-02","Vaca 01",32.5,16.04,109.07,13.44],["2026-03-02","Vaca 02",27.8,14.29,97.17,20.92],["2026-03-02","Vaca 03",28.4,15.02,102.14,15.72],["2026-03-02","Vaca 04",24.1,13.96,94.93,18.12],["2026-03-03","Vaca 01",33.6,15.83,107.64,18.56],["2026-03-03","Vaca 02",30.6,15.5,105.4,19.61],["2026-03-03","Vaca 03",25.1,13.24,90.03,20.0],["2026-03-03","Vaca 04",28.0,14.3,97.24,14.28],["2026-03-04","Vaca 01",32.8,16.04,109.07,21.6],["2026-03-04","Vaca 02",31.1,15.21,103.43,16.21],["2026-03-04","Vaca 03",27.9,14.53,98.8,15.97],["2026-03-04","Vaca 04",29.4,15.59,106.01,20.27],["2026-03-05","Vaca 01",31.1,15.64,106.35,19.28],["2026-03-05","Vaca 02",31.0,15.76,107.17,19.27],["2026-03-05","Vaca 03",29.1,15.12,102.82,18.68],["2026-03-05","Vaca 04",22.9,13.57,92.28,16.89],["2026-03-06","Vaca 01",30.4,15.78,107.3,21.46],["2026-03-06","Vaca 02",32.5,15.74,107.03,20.7],["2026-03-06","Vaca 03",27.8,14.69,99.89,15.81],["2026-03-06","Vaca 04",26.6,14.37,97.72,15.39],["2026-03-07","Vaca 01",32.5,15.62,106.22,21.6],["2026-03-07","Vaca 02",31.7,15.48,105.26,18.5],["2026-03-07","Vaca 03",27.9,14.57,99.08,15.84],["2026-03-07","Vaca 04",25.6,13.87,94.32,15.5],["2026-03-08","Vaca 01",33.4,15.98,108.66,14.43],["2026-03-08","Vaca 02",30.0,15.45,105.06,20.12],["2026-03-08","Vaca 03",29.5,15.0,102.0,16.31],["2026-03-08","Vaca 04",24.0,13.9,94.52,18.76],["2026-03-09","Vaca 01",34.7,16.52,112.34,17.74],["2026-03-09","Vaca 02",28.0,14.55,98.94,18.43],["2026-03-09","Vaca 03",27.4,14.33,97.44,18.51],["2026-03-09","Vaca 04",25.0,13.78,93.7,18.62],["2026-03-10","Vaca 01",31.9,15.6,106.08,18.55],["2026-03-10","Vaca 02",28.2,14.54,98.87,20.88],["2026-03-10","Vaca 03",25.8,13.44,91.39,14.28],["2026-03-10","Vaca 04",25.9,14.21,96.63,17.76],["2026-03-11","Vaca 01",34.6,15.18,103.22,18.79],["2026-03-11","Vaca 02",32.8,15.32,104.18,17.24],["2026-03-11","Vaca 03",26.5,14.02,95.34,17.35],["2026-03-11","Vaca 04",28.2,15.35,104.38,17.33],["2026-03-12","Vaca 01",35.7,16.37,111.32,21.51],["2026-03-12","Vaca 02",29.9,15.12,102.82,18.73],["2026-03-12","Vaca 03",33.1,16.08,109.34,16.59],["2026-03-12","Vaca 04",27.5,14.42,98.06,17.02],["2026-03-13","Vaca 01",34.0,15.99,108.73,18.56],["2026-03-13","Vaca 02",30.1,15.24,103.63,18.85],["2026-03-13","Vaca 03",24.4,14.1,95.88,16.04],["2026-03-13","Vaca 04",23.3,13.61,92.55,18.17],["2026-03-14","Vaca 01",31.3,15.68,106.62,15.32],["2026-03-14","Vaca 02",29.4,14.76,100.37,17.91],["2026-03-14","Vaca 03",28.2,14.35,97.58,19.45],["2026-03-14","Vaca 04",25.9,13.54,92.07,14.08],["2026-03-15","Vaca 01",32.4,15.55,105.74,17.79],["2026-03-15","Vaca 02",30.0,15.18,103.22,19.9],["2026-03-15","Vaca 03",25.8,13.77,93.64,15.81],["2026-03-15","Vaca 04",26.2,14.7,99.96,17.14],["2026-03-16","Vaca 01",28.2,14.11,95.95,16.33],["2026-03-16","Vaca 02",29.1,14.76,100.37,18.08],["2026-03-16","Vaca 03",27.1,14.83,100.84,16.65],["2026-03-16","Vaca 04",24.3,14.01,95.27,14.93],["2026-03-17","Vaca 01",33.0,15.8,107.44,17.71],["2026-03-17","Vaca 02",32.7,15.48,105.26,22.12],["2026-03-17","Vaca 03",27.2,14.04,95.47,18.14],["2026-03-17","Vaca 04",23.9,13.49,91.73,18.79],["2026-03-18","Vaca 01",33.3,15.61,106.15,19.97],["2026-03-18","Vaca 02",32.0,16.04,109.07,19.06],["2026-03-18","Vaca 03",29.9,14.42,98.06,17.36],["2026-03-18","Vaca 04",24.2,13.87,94.32,16.86],["2026-03-19","Vaca 01",32.1,16.22,110.3,17.66],["2026-03-19","Vaca 02",30.7,15.17,103.16,18.15],["2026-03-19","Vaca 03",27.6,14.73,100.16,20.33],["2026-03-19","Vaca 04",28.5,14.88,101.18,19.18],["2026-03-20","Vaca 01",30.4,15.16,103.09,19.88],["2026-03-20","Vaca 02",31.4,15.48,105.26,19.77],["2026-03-20","Vaca 03",28.4,15.17,103.16,18.58],["2026-03-20","Vaca 04",25.1,14.14,96.15,12.14],["2026-03-21","Vaca 01",33.0,14.48,98.46,14.55],["2026-03-21","Vaca 02",30.7,15.42,104.86,15.68],["2026-03-21","Vaca 03",26.3,14.77,100.44,17.03],["2026-03-21","Vaca 04",29.5,14.99,101.93,18.82],["2026-03-22","Vaca 01",35.0,16.25,110.5,16.0],["2026-03-22","Vaca 02",29.7,15.02,102.14,15.27],["2026-03-22","Vaca 03",27.1,14.2,96.56,19.85],["2026-03-22","Vaca 04",25.7,14.06,95.61,17.79],["2026-03-23","Vaca 01",32.6,15.89,108.05,16.0],["2026-03-23","Vaca 02",28.1,15.07,102.48,17.18],["2026-03-23","Vaca 03",25.1,14.18,96.42,18.93],["2026-03-23","Vaca 04",23.0,13.64,92.75,19.47],["2026-03-24","Vaca 01",32.9,15.96,108.53,15.19],["2026-03-24","Vaca 02",30.4,15.08,102.54,17.03],["2026-03-24","Vaca 03",29.0,15.4,104.72,21.59],["2026-03-24","Vaca 04",27.8,14.58,99.14,18.71],["2026-03-25","Vaca 01",33.5,15.91,108.19,18.26],["2026-03-25","Vaca 02",31.2,15.34,104.31,16.54],["2026-03-25","Vaca 03",26.8,14.62,99.42,18.01],["2026-03-25","Vaca 04",26.2,14.5,98.6,17.25],["2026-03-26","Vaca 01",33.5,16.0,108.8,15.53],["2026-03-26","Vaca 02",32.3,15.43,104.92,14.69],["2026-03-26","Vaca 03",25.7,13.8,93.84,18.1],["2026-03-26","Vaca 04",25.1,13.9,94.52,19.24],["2026-03-27","Vaca 01",32.7,15.8,107.44,18.82],["2026-03-27","Vaca 02",30.9,14.56,99.01,17.27],["2026-03-27","Vaca 03",23.7,13.73,93.36,17.99],["2026-03-27","Vaca 04",27.3,14.92,101.46,18.41],["2026-03-28","Vaca 01",31.3,15.56,105.81,16.94],["2026-03-28","Vaca 02",29.8,15.4,104.72,16.88],["2026-03-28","Vaca 03",28.8,15.07,102.48,16.09],["2026-03-28","Vaca 04",27.2,14.73,100.16,18.2],["2026-03-29","Vaca 01",30.8,14.98,101.86,16.92],["2026-03-29","Vaca 02",30.7,14.92,101.46,18.88],["2026-03-29","Vaca 03",25.3,13.99,95.13,18.22],["2026-03-29","Vaca 04",29.7,14.55,98.94,20.94],["2026-03-30","Vaca 01",32.4,15.77,107.24,18.24],["2026-03-30","Vaca 02",30.5,15.16,103.09,20.91],["2026-03-30","Vaca 03",26.6,14.75,100.3,16.71],["2026-03-30","Vaca 04",25.4,13.71,93.23,18.91],["2026-03-31","Vaca 01",34.5,16.06,109.21,17.61],["2026-03-31","Vaca 02",27.8,14.54,98.87,14.81],["2026-03-31","Vaca 03",25.8,14.26,96.97,20.64],["2026-03-31","Vaca 04",30.3,14.96,101.73,20.87],["2026-04-01","Vaca 01",32.5,15.6,106.08,18.87],["2026-04-01","Vaca 02",29.8,15.09,102.61,17.18],["2026-04-01","Vaca 03",25.0,13.46,91.53,19.31],["2026-04-01","Vaca 04",25.0,13.79,93.77,18.02],["2026-04-02","Vaca 01",33.4,15.91,108.19,16.69],["2026-04-02","Vaca 02",31.8,16.05,109.14,18.99],["2026-04-02","Vaca 03",29.0,15.31,104.11,20.26],["2026-04-02","Vaca 04",26.5,14.54,98.87,19.04],["2026-04-03","Vaca 01",30.2,15.39,104.65,15.29],["2026-04-03","Vaca 02",28.3,15.18,103.22,19.68],["2026-04-03","Vaca 03",29.8,14.96,101.73,15.7],["2026-04-03","Vaca 04",25.0,14.04,95.47,18.16],["2026-04-04","Vaca 01",33.9,15.83,107.64,18.7],["2026-04-04","Vaca 02",28.0,14.82,100.78,18.01],["2026-04-04","Vaca 03",26.0,14.14,96.15,17.63],["2026-04-04","Vaca 04",25.0,14.62,99.42,17.8],["2026-04-05","Vaca 01",31.6,14.72,100.1,16.21],["2026-04-05","Vaca 02",29.2,14.68,99.82,20.76],["2026-04-05","Vaca 03",27.0,14.89,101.25,18.12],["2026-04-05","Vaca 04",25.5,14.08,95.74,18.01],["2026-04-06","Vaca 01",34.9,15.37,104.52,14.0],["2026-04-06","Vaca 02",28.7,14.82,100.78,19.38],["2026-04-06","Vaca 03",28.1,14.55,98.94,20.04],["2026-04-06","Vaca 04",27.1,14.53,98.8,19.93],["2026-04-07","Vaca 01",32.4,15.43,104.92,19.4],["2026-04-07","Vaca 02",29.8,15.06,102.41,20.95],["2026-04-07","Vaca 03",23.1,13.09,89.01,15.63],["2026-04-07","Vaca 04",24.7,13.84,94.11,14.99],["2026-04-08","Vaca 01",30.2,14.84,100.91,22.91],["2026-04-08","Vaca 02",32.6,15.53,105.6,17.27],["2026-04-08","Vaca 03",25.3,13.4,91.12,17.77],["2026-04-08","Vaca 04",23.6,13.66,92.89,14.8],["2026-04-09","Vaca 01",30.6,15.28,103.9,18.73],["2026-04-09","Vaca 02",30.3,14.7,99.96,19.71],["2026-04-09","Vaca 03",25.8,14.4,97.92,17.98],["2026-04-09","Vaca 04",23.0,13.45,91.46,18.73],["2026-04-10","Vaca 01",32.9,15.69,106.69,21.06],["2026-04-10","Vaca 02",31.2,15.27,103.84,19.5],["2026-04-10","Vaca 03",30.5,15.9,108.12,15.54],["2026-04-10","Vaca 04",23.7,14.23,96.76,15.88],["2026-04-11","Vaca 01",29.6,14.84,100.91,18.84],["2026-04-11","Vaca 02",29.3,14.72,100.1,16.65],["2026-04-11","Vaca 03",26.0,13.91,94.59,22.56],["2026-04-11","Vaca 04",25.8,14.49,98.53,17.02],["2026-04-12","Vaca 01",31.5,15.18,103.22,12.7],["2026-04-12","Vaca 02",27.1,13.83,94.04,13.5],["2026-04-12","Vaca 03",25.1,14.49,98.53,17.91],["2026-04-12","Vaca 04",27.5,14.69,99.89,19.57],["2026-04-13","Vaca 01",30.3,15.35,104.38,19.46],["2026-04-13","Vaca 02",28.5,14.97,101.8,19.13],["2026-04-13","Vaca 03",26.2,13.87,94.32,15.63],["2026-04-13","Vaca 04",25.4,14.2,96.56,16.41],["2026-04-14","Vaca 01",31.8,15.7,106.76,19.24],["2026-04-14","Vaca 02",32.1,16.01,108.87,16.0],["2026-04-14","Vaca 03",30.0,14.91,101.39,20.09],["2026-04-14","Vaca 04",25.4,13.94,94.79,14.38],["2026-04-15","Vaca 01",31.5,14.88,101.18,19.93],["2026-04-15","Vaca 02",32.0,15.26,103.77,18.6],["2026-04-15","Vaca 03",25.9,13.98,95.06,19.55],["2026-04-15","Vaca 04",25.2,14.65,99.62,17.04],["2026-04-16","Vaca 01",33.4,15.88,107.98,19.59],["2026-04-16","Vaca 02",28.6,14.77,100.44,17.77],["2026-04-16","Vaca 03",25.7,14.39,97.85,19.3],["2026-04-16","Vaca 04",26.2,14.8,100.64,20.9],["2026-04-17","Vaca 01",31.1,15.47,105.2,16.75],["2026-04-17","Vaca 02",29.4,14.76,100.37,21.24],["2026-04-17","Vaca 03",27.7,14.52,98.74,20.39],["2026-04-17","Vaca 04",21.5,12.53,85.2,19.59],["2026-04-18","Vaca 01",31.8,15.58,105.94,15.35],["2026-04-18","Vaca 02",29.3,15.65,106.42,19.65],["2026-04-18","Vaca 03",27.3,14.35,97.58,17.21],["2026-04-18","Vaca 04",21.6,13.34,90.71,19.69],["2026-04-19","Vaca 01",29.0,14.65,99.62,15.69],["2026-04-19","Vaca 02",27.7,14.61,99.35,13.83],["2026-04-19","Vaca 03",28.1,14.95,101.66,17.5],["2026-04-19","Vaca 04",20.9,12.75,86.7,20.47],["2026-04-20","Vaca 01",26.9,14.3,97.24,15.64],["2026-04-20","Vaca 02",30.7,15.02,102.14,18.81],["2026-04-20","Vaca 03",28.0,15.3,104.04,17.59],["2026-04-20","Vaca 04",25.8,13.66,92.89,20.38],["2026-04-21","Vaca 01",30.3,14.97,101.8,17.96],["2026-04-21","Vaca 02",26.7,14.45,98.26,19.93],["2026-04-21","Vaca 03",27.5,13.99,95.13,17.75],["2026-04-21","Vaca 04",26.4,13.65,92.82,15.85],["2026-04-22","Vaca 01",33.1,15.88,107.98,18.82],["2026-04-22","Vaca 02",32.4,15.79,107.37,19.32],["2026-04-22","Vaca 03",31.6,15.38,104.58,16.4],["2026-04-22","Vaca 04",25.8,14.33,97.44,16.95],["2026-04-23","Vaca 01",29.8,15.86,107.85,18.65],["2026-04-23","Vaca 02",28.0,14.98,101.86,17.78],["2026-04-23","Vaca 03",26.5,14.53,98.8,15.42],["2026-04-23","Vaca 04",25.7,14.82,100.78,18.93],["2026-04-24","Vaca 01",30.9,15.12,102.82,17.18],["2026-04-24","Vaca 02",28.8,14.7,99.96,19.83],["2026-04-24","Vaca 03",24.0,14.08,95.74,17.24],["2026-04-24","Vaca 04",25.7,13.76,93.57,20.66],["2026-04-25","Vaca 01",33.7,16.25,110.5,14.97],["2026-04-25","Vaca 02",30.6,15.37,104.52,14.79],["2026-04-25","Vaca 03",26.9,14.55,98.94,19.11],["2026-04-25","Vaca 04",25.4,14.19,96.49,20.95],["2026-04-26","Vaca 01",33.6,14.89,101.25,17.37],["2026-04-26","Vaca 02",28.9,14.24,96.83,18.19],["2026-04-26","Vaca 03",29.0,14.5,98.6,18.67],["2026-04-26","Vaca 04",23.5,13.43,91.32,20.95],["2026-04-27","Vaca 01",30.6,15.39,104.65,14.26],["2026-04-27","Vaca 02",32.4,15.84,107.71,17.64],["2026-04-27","Vaca 03",27.8,14.12,96.02,20.37],["2026-04-27","Vaca 04",24.5,13.82,93.98,17.02],["2026-04-28","Vaca 01",30.5,15.45,105.06,18.51],["2026-04-28","Vaca 02",30.3,15.16,103.09,19.03],["2026-04-28","Vaca 03",26.1,15.02,102.14,14.86],["2026-04-28","Vaca 04",27.1,14.94,101.59,16.3],["2026-04-29","Vaca 01",35.3,16.61,112.95,19.94],["2026-04-29","Vaca 02",29.2,14.85,100.98,17.58],["2026-04-29","Vaca 03",27.5,15.04,102.27,18.36],["2026-04-29","Vaca 04",23.4,13.94,94.79,19.84],["2026-04-30","Vaca 01",32.6,15.93,108.32,17.46],["2026-04-30","Vaca 02",27.5,14.25,96.9,14.73],["2026-04-30","Vaca 03",27.2,14.45,98.26,17.12],["2026-04-30","Vaca 04",19.9,12.44,84.59,20.24],["2026-05-01","Vaca 01",30.3,15.29,103.97,15.22],["2026-05-01","Vaca 02",31.6,15.4,104.72,18.58],["2026-05-01","Vaca 03",30.8,15.81,107.51,17.39],["2026-05-01","Vaca 04",23.9,13.64,92.75,19.02],["2026-05-02","Vaca 01",31.2,15.23,103.56,20.93],["2026-05-02","Vaca 02",28.9,15.66,106.49,18.18],["2026-05-02","Vaca 03",29.8,15.18,103.22,19.93],["2026-05-02","Vaca 04",23.7,13.42,91.26,18.92],["2026-05-03","Vaca 01",33.1,15.8,107.44,15.43],["2026-05-03","Vaca 02",26.8,13.9,94.52,14.46],["2026-05-03","Vaca 03",26.9,14.81,100.71,17.97],["2026-05-03","Vaca 04",21.1,13.08,88.94,17.67],["2026-05-04","Vaca 01",34.9,15.67,106.56,17.22],["2026-05-04","Vaca 02",31.9,15.68,106.62,19.13],["2026-05-04","Vaca 03",26.9,14.53,98.8,19.56],["2026-05-04","Vaca 04",23.5,13.98,95.06,15.25],["2026-05-05","Vaca 01",31.9,15.58,105.94,16.77],["2026-05-05","Vaca 02",29.0,14.66,99.69,15.86],["2026-05-05","Vaca 03",26.1,13.86,94.25,18.65],["2026-05-05","Vaca 04",22.9,13.79,93.77,15.64],["2026-05-06","Vaca 01",30.3,14.95,101.66,20.65],["2026-05-06","Vaca 02",29.6,14.94,101.59,19.0],["2026-05-06","Vaca 03",23.1,13.57,92.28,22.0],["2026-05-06","Vaca 04",25.1,14.05,95.54,19.1],["2026-05-07","Vaca 01",32.8,15.02,102.14,14.64],["2026-05-07","Vaca 02",29.3,14.7,99.96,20.62],["2026-05-07","Vaca 03",26.2,13.59,92.41,15.46],["2026-05-07","Vaca 04",20.2,12.86,87.45,17.62],["2026-05-08","Vaca 01",30.5,15.59,106.01,20.4],["2026-05-08","Vaca 02",28.7,14.07,95.68,19.23],["2026-05-08","Vaca 03",27.6,14.68,99.82,19.96],["2026-05-08","Vaca 04",22.8,14.22,96.7,16.08],["2026-05-09","Vaca 01",32.5,15.06,102.41,16.14],["2026-05-09","Vaca 02",31.5,15.34,104.31,19.68],["2026-05-09","Vaca 03",27.1,14.43,98.12,20.73],["2026-05-09","Vaca 04",24.4,13.24,90.03,16.39],["2026-05-10","Vaca 01",32.2,15.72,106.9,14.87],["2026-05-10","Vaca 02",27.7,14.39,97.85,17.27],["2026-05-10","Vaca 03",24.3,13.63,92.68,16.54],["2026-05-10","Vaca 04",26.1,14.53,98.8,17.71],["2026-05-11","Vaca 01",30.5,15.26,103.77,16.37],["2026-05-11","Vaca 02",27.0,14.11,95.95,16.73],["2026-05-11","Vaca 03",24.6,13.97,95.0,19.46],["2026-05-11","Vaca 04",22.1,13.37,90.92,17.56],["2026-05-12","Vaca 01",31.8,15.49,105.33,15.09],["2026-05-12","Vaca 02",26.7,14.38,97.78,20.06],["2026-05-12","Vaca 03",22.8,13.64,92.75,20.38],["2026-05-12","Vaca 04",24.5,14.08,95.74,16.59],["2026-05-13","Vaca 01",31.0,14.75,100.3,13.31],["2026-05-13","Vaca 02",30.5,14.87,101.12,17.09],["2026-05-13","Vaca 03",24.2,13.33,90.64,17.65],["2026-05-13","Vaca 04",23.5,13.8,93.84,18.91],["2026-05-14","Vaca 01",31.7,15.56,105.81,21.16],["2026-05-14","Vaca 02",27.0,14.42,98.06,20.27],["2026-05-14","Vaca 03",28.7,14.32,97.38,17.38],["2026-05-14","Vaca 04",27.0,14.62,99.42,18.39],["2026-05-15","Vaca 01",30.7,15.12,102.82,18.58],["2026-05-15","Vaca 02",28.4,14.73,100.16,18.16],["2026-05-15","Vaca 03",25.4,14.27,97.04,23.83],["2026-05-15","Vaca 04",21.7,13.39,91.05,16.48],["2026-05-16","Vaca 01",32.1,15.58,105.94,19.52],["2026-05-16","Vaca 02",30.8,15.34,104.31,20.26],["2026-05-16","Vaca 03",22.5,14.01,95.27,18.75],["2026-05-16","Vaca 04",26.5,13.9,94.52,16.34],["2026-05-17","Vaca 01",31.3,15.38,104.58,18.57],["2026-05-17","Vaca 02",30.6,14.61,99.35,19.95],["2026-05-17","Vaca 03",26.5,14.26,96.97,15.06],["2026-05-17","Vaca 04",25.5,13.27,90.24,19.3],["2026-05-18","Vaca 01",28.5,14.79,100.57,17.76],["2026-05-18","Vaca 02",30.8,15.21,103.43,16.61],["2026-05-18","Vaca 03",25.6,14.58,99.14,19.07],["2026-05-18","Vaca 04",24.0,13.7,93.16,14.87],["2026-05-19","Vaca 01",31.7,14.86,101.05,19.5],["2026-05-19","Vaca 02",29.0,15.72,106.9,15.8],["2026-05-19","Vaca 03",26.3,14.92,101.46,20.38],["2026-05-19","Vaca 04",23.5,13.75,93.5,18.0],["2026-05-20","Vaca 01",31.5,15.19,103.29,17.82],["2026-05-20","Vaca 02",26.0,14.27,97.04,18.9],["2026-05-20","Vaca 03",26.1,13.68,93.02,19.98],["2026-05-20","Vaca 04",25.2,13.79,93.77,17.44],["2026-05-21","Vaca 01",28.4,14.39,97.85,16.92],["2026-05-21","Vaca 02",30.8,15.05,102.34,19.28],["2026-05-21","Vaca 03",25.5,14.2,96.56,17.72],["2026-05-21","Vaca 04",26.1,14.05,95.54,14.85],["2026-05-22","Vaca 01",28.6,14.61,99.35,15.5],["2026-05-22","Vaca 02",29.4,14.8,100.64,22.75],["2026-05-22","Vaca 03",23.5,13.74,93.43,15.74],["2026-05-22","Vaca 04",23.8,13.79,93.77,13.35],["2026-05-23","Vaca 01",31.3,16.05,109.14,17.09],["2026-05-23","Vaca 02",29.1,15.26,103.77,17.67],["2026-05-23","Vaca 03",25.4,13.29,90.37,19.28],["2026-05-23","Vaca 04",24.4,13.51,91.87,18.25],["2026-05-24","Vaca 01",29.9,14.89,101.25,19.21],["2026-05-24","Vaca 02",26.4,14.67,99.76,15.2],["2026-05-24","Vaca 03",25.2,14.72,100.1,20.25],["2026-05-24","Vaca 04",24.7,13.6,92.48,16.94],["2026-05-25","Vaca 01",31.0,15.33,104.24,17.82],["2026-05-25","Vaca 02",28.6,14.72,100.1,15.12],["2026-05-25","Vaca 03",25.5,14.43,98.12,15.26],["2026-05-25","Vaca 04",24.2,13.54,92.07,18.22],["2026-05-26","Vaca 01",30.2,15.66,106.49,19.01],["2026-05-26","Vaca 02",26.4,14.54,98.87,16.45],["2026-05-26","Vaca 03",25.4,14.2,96.56,17.02],["2026-05-26","Vaca 04",26.0,13.95,94.86,16.76],["2026-05-27","Vaca 01",29.7,14.84,100.91,20.2],["2026-05-27","Vaca 02",29.7,15.63,106.28,22.54],["2026-05-27","Vaca 03",24.6,13.94,94.79,15.65],["2026-05-27","Vaca 04",23.2,13.38,90.98,15.89],["2026-05-28","Vaca 01",29.0,14.83,100.84,15.57],["2026-05-28","Vaca 02",30.0,14.78,100.5,23.62],["2026-05-28","Vaca 03",25.5,14.14,96.15,15.41],["2026-05-28","Vaca 04",27.4,14.92,101.46,18.59],["2026-05-29","Vaca 01",28.5,14.84,100.91,15.76],["2026-05-29","Vaca 02",31.0,15.6,106.08,18.19],["2026-05-29","Vaca 03",22.1,13.02,88.54,19.38],["2026-05-29","Vaca 04",26.5,14.72,100.1,14.82],["2026-05-30","Vaca 01",31.3,15.74,107.03,14.68],["2026-05-30","Vaca 02",28.5,14.87,101.12,17.4],["2026-05-30","Vaca 03",23.1,13.47,91.6,17.35],["2026-05-30","Vaca 04",24.2,13.63,92.68,17.11],["2026-05-31","Vaca 01",30.7,15.41,104.79,17.39],["2026-05-31","Vaca 02",27.8,14.65,99.62,14.16],["2026-05-31","Vaca 03",27.1,14.46,98.33,18.08],["2026-05-31","Vaca 04",26.1,13.56,92.21,14.05],["2026-06-01","Vaca 01",31.2,15.36,104.45,18.34],["2026-06-01","Vaca 02",27.7,14.83,100.84,19.87],["2026-06-01","Vaca 03",27.1,14.37,97.72,13.78],["2026-06-01","Vaca 04",25.7,14.58,99.14,19.29],["2026-06-02","Vaca 01",29.2,15.16,103.09,19.72],["2026-06-02","Vaca 02",31.1,15.04,102.27,17.55],["2026-06-02","Vaca 03",27.5,14.57,99.08,15.77],["2026-06-02","Vaca 04",25.1,14.22,96.7,18.18],["2026-06-03","Vaca 01",31.1,15.25,103.7,20.96],["2026-06-03","Vaca 02",26.9,14.21,96.63,18.02],["2026-06-03","Vaca 03",27.7,14.07,95.68,15.38],["2026-06-03","Vaca 04",20.9,13.11,89.15,15.76],["2026-06-04","Vaca 01",30.0,15.33,104.24,16.72],["2026-06-04","Vaca 02",28.8,14.73,100.16,19.34],["2026-06-04","Vaca 03",27.0,14.2,96.56,17.66],["2026-06-04","Vaca 04",26.1,14.38,97.78,15.21],["2026-06-05","Vaca 01",31.8,15.12,102.82,20.83],["2026-06-05","Vaca 02",30.2,15.25,103.7,18.31],["2026-06-05","Vaca 03",25.8,14.41,97.99,17.26],["2026-06-05","Vaca 04",24.8,14.26,96.97,16.88],["2026-06-06","Vaca 01",29.6,14.59,99.21,15.87],["2026-06-06","Vaca 02",25.3,14.32,97.38,21.62],["2026-06-06","Vaca 03",28.6,14.22,96.7,19.45],["2026-06-06","Vaca 04",26.8,14.24,96.83,18.2],["2026-06-07","Vaca 01",27.2,14.58,99.14,15.87],["2026-06-07","Vaca 02",28.7,14.27,97.04,19.09],["2026-06-07","Vaca 03",27.9,14.36,97.65,15.73],["2026-06-07","Vaca 04",20.7,12.96,88.13,16.84]];
+
+    const STORAGE_KEY = "holstein_ai_records_v1";
+    const PRICE_KEY = "holstein_ai_sale_price_v1";
+    const COWS = ["Vaca 01", "Vaca 02", "Vaca 03", "Vaca 04"];
+    const COW_COLORS = {
+      "Vaca 01": "#14532d",
+      "Vaca 02": "#1b6b3a",
+      "Vaca 03": "#2e8b57",
+      "Vaca 04": "#65a30d"
+    };
+
+    let records = [];
+    let salePrice = 12.50;
+    let currentPage = 1;
+    const pageSize = 15;
+
+    function fmtMXN(val) {
+      return "$" + Number(val).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MXN";
+    }
+
+    function fmtNum(val, dec = 2) {
+      return Number(val).toLocaleString("es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function loadState() {
+      const savedPrice = localStorage.getItem(PRICE_KEY);
+      if (savedPrice && !isNaN(parseFloat(savedPrice)) && parseFloat(savedPrice) > 0) {
+        salePrice = parseFloat(savedPrice);
+      }
+      document.getElementById("salePriceInput").value = salePrice.toFixed(2);
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            records = parsed;
+            return;
+          }
+        } catch (e) {
+          console.warn("Error leyendo almacenamiento local, restaurando demo.", e);
+        }
+      }
+      records = DEMO_RAW.map((r, idx) => ({
+        id: idx + 1,
+        fecha: r[0],
+        vaca: r[1],
+        litros: r[2],
+        alimentoKg: r[3],
+        costoAlimento: r[4],
+        otrosCostos: r[5]
+      }));
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        localStorage.setItem(PRICE_KEY, String(salePrice));
+      } catch (e) {
+        console.warn("No se pudo escribir en localStorage:", e);
+      }
+    }
+
+    function getFilteredRecords() {
+      const cow = document.getElementById("filterCow").value;
+      const start = document.getElementById("filterStart").value;
+      const end = document.getElementById("filterEnd").value;
+
+      return records.filter(r => {
+        if (cow !== "TODAS" && r.vaca !== cow) return false;
+        if (start && r.fecha < start) return false;
+        if (end && r.fecha > end) return false;
+        return true;
+      });
+    }
+
+    function computeMetrics(list) {
+      let totalLiters = 0;
+      let totalFeedKg = 0;
+      let totalFeedCost = 0;
+      let totalOtherCost = 0;
+      const uniqueDates = new Set();
+
+      const byCow = {};
+      COWS.forEach(c => {
+        byCow[c] = { vaca: c, count: 0, liters: 0, feedKg: 0, feedCost: 0, otherCost: 0 };
+      });
+
+      const byDate = {};
+
+      list.forEach(r => {
+        totalLiters += r.litros;
+        totalFeedKg += r.alimentoKg;
+        totalFeedCost += r.costoAlimento;
+        totalOtherCost += r.otrosCostos;
+        uniqueDates.add(r.fecha);
+
+        if (!byCow[r.vaca]) {
+          byCow[r.vaca] = { vaca: r.vaca, count: 0, liters: 0, feedKg: 0, feedCost: 0, otherCost: 0 };
+        }
+        byCow[r.vaca].count += 1;
+        byCow[r.vaca].liters += r.litros;
+        byCow[r.vaca].feedKg += r.alimentoKg;
+        byCow[r.vaca].feedCost += r.costoAlimento;
+        byCow[r.vaca].otherCost += r.otrosCostos;
+
+        if (!byDate[r.fecha]) {
+          byDate[r.fecha] = { fecha: r.fecha, liters: 0, cost: 0 };
+        }
+        byDate[r.fecha].liters += r.litros;
+        byDate[r.fecha].cost += (r.costoAlimento + r.otrosCostos);
+      });
+
+      const totalCost = totalFeedCost + totalOtherCost;
+      const costPerLiter = totalLiters > 0 ? totalCost / totalLiters : 0;
+      const totalRevenue = totalLiters * salePrice;
+      const grossProfit = totalRevenue - totalCost;
+      const marginPct = totalRevenue > 0 ? (grossProfit / totalRevenue) * 100 : 0;
+      const daysCount = uniqueDates.size;
+      const avgDailyHerd = daysCount > 0 ? totalLiters / daysCount : 0;
+      const avgPerRecord = list.length > 0 ? totalLiters / list.length : 0;
+
+      const cowStats = COWS.map(c => {
+        const s = byCow[c];
+        const cTotal = s.feedCost + s.otherCost;
+        const cpl = s.liters > 0 ? cTotal / s.liters : 0;
+        const rev = s.liters * salePrice;
+        const profit = rev - cTotal;
+        const avgDay = s.count > 0 ? s.liters / s.count : 0;
+        return {
+          ...s,
+          totalCost: cTotal,
+          costPerLiter: cpl,
+          revenue: rev,
+          profit: profit,
+          avgDaily: avgDay
+        };
+      });
+
+      const dailySeries = Object.values(byDate).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+      return {
+        count: list.length,
+        daysCount,
+        totalLiters,
+        totalFeedKg,
+        totalFeedCost,
+        totalOtherCost,
+        totalCost,
+        costPerLiter,
+        totalRevenue,
+        grossProfit,
+        marginPct,
+        avgDailyHerd,
+        avgPerRecord,
+        cowStats,
+        dailySeries
+      };
+    }
+
+    function renderKPIs(m) {
+      document.getElementById("recordCounterBadge").textContent = `${m.count} registros mostrados`;
+      document.getElementById("kpiTotalLiters").textContent = `${fmtNum(m.totalLiters, 2)} L`;
+      document.getElementById("kpiAvgMeta").textContent = `Promedio: ${fmtNum(m.avgPerRecord, 2)} L/registro · ${fmtNum(m.avgDailyHerd, 2)} L/día (${m.daysCount} días)`;
+
+      document.getElementById("kpiCostPerLiter").textContent = `$${fmtNum(m.costPerLiter, 2)} MXN`;
+      document.getElementById("kpiTotalCostMeta").textContent = `Costo total: ${fmtMXN(m.totalCost)}`;
+
+      document.getElementById("kpiTotalRevenue").textContent = fmtMXN(m.totalRevenue);
+      document.getElementById("kpiPriceMeta").textContent = `Calculado a $${fmtNum(salePrice, 2)} MXN/L`;
+
+      const profitEl = document.getElementById("kpiGrossProfit");
+      profitEl.textContent = fmtMXN(m.grossProfit);
+      profitEl.style.color = m.grossProfit >= 0 ? "var(--green-dark)" : "#b91c1c";
+
+      const unitProfit = salePrice - m.costPerLiter;
+      document.getElementById("kpiMarginMeta").textContent = `Margen bruto: ${fmtNum(m.marginPct, 2)}% ($${fmtNum(unitProfit, 2)} MXN/L)`;
+
+      const revPct = m.totalRevenue > 0 ? 100 : 0;
+      const costPct = m.totalRevenue > 0 ? Math.min(100, (m.totalCost / m.totalRevenue) * 100) : 0;
+      const profPct = m.totalRevenue > 0 ? Math.max(0, Math.min(100, (m.grossProfit / m.totalRevenue) * 100)) : 0;
+
+      document.getElementById("finRevLabel").textContent = `${fmtMXN(m.totalRevenue)} (${fmtNum(revPct, 1)}%)`;
+      document.getElementById("finRevBar").style.width = `${revPct}%`;
+
+      document.getElementById("finCostLabel").textContent = `${fmtMXN(m.totalCost)} (${fmtNum(costPct, 2)}%)`;
+      document.getElementById("finCostBar").style.width = `${costPct}%`;
+
+      document.getElementById("finProfitLabel").textContent = `${fmtMXN(m.grossProfit)} (${fmtNum(profPct, 2)}%)`;
+      document.getElementById("finProfitLabel").style.color = m.grossProfit >= 0 ? "var(--green-dark)" : "#b91c1c";
+      document.getElementById("finProfitBar").style.width = `${profPct}%`;
+      document.getElementById("finProfitBar").style.background = m.grossProfit >= 0 ? "var(--green-dark)" : "#dc2626";
+
+      const feedShare = m.totalCost > 0 ? (m.totalFeedCost / m.totalCost) * 100 : 0;
+      const otherShare = m.totalCost > 0 ? (m.totalOtherCost / m.totalCost) * 100 : 0;
+      document.getElementById("finFeedCost").textContent = `${fmtMXN(m.totalFeedCost)} (${fmtNum(feedShare, 2)}% del costo)`;
+      document.getElementById("finOtherCost").textContent = `${fmtMXN(m.totalOtherCost)} (${fmtNum(otherShare, 2)}% del costo)`;
+    }
+
+    function renderCowSummary(m) {
+      const tbody = document.getElementById("cowSummaryBody");
+      tbody.innerHTML = "";
+      const activeCows = m.cowStats.filter(c => c.count > 0);
+      if (activeCows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Sin registros para el filtro actual.</td></tr>`;
+        return;
+      }
+
+      const maxProdCow = [...activeCows].sort((a, b) => b.liters - a.liters)[0];
+      const minCostCow = [...activeCows].sort((a, b) => a.costPerLiter - b.costPerLiter)[0];
+
+      document.getElementById("cowLeaderSubtitle").textContent =
+        `Mayor producción: ${maxProdCow.vaca} (${fmtNum(maxProdCow.liters, 1)} L) · Menor costo/L: ${minCostCow.vaca} ($${fmtNum(minCostCow.costPerLiter, 2)} MXN/L)`;
+
+      m.cowStats.forEach(c => {
+        const tr = document.createElement("tr");
+        const isTopProd = c.vaca === maxProdCow.vaca && c.count > 0;
+        const isLowCost = c.vaca === minCostCow.vaca && c.count > 0;
+        let badges = "";
+        if (isTopProd) badges += ` <span class="badge-pill">Mayor prod.</span>`;
+        if (isLowCost && !isTopProd) badges += ` <span class="badge-pill">Menor costo/L</span>`;
+
+        tr.innerHTML = `
+          <td><strong>${c.vaca}</strong>${badges}</td>
+          <td class="num">${fmtNum(c.liters, 2)} L</td>
+          <td class="num">${fmtNum(c.avgDaily, 2)} L/día</td>
+          <td class="num">$${fmtNum(c.costPerLiter, 2)}</td>
+          <td class="num">${fmtMXN(c.revenue)}</td>
+          <td class="num" style="font-weight:700; color:${c.profit >= 0 ? 'var(--green-dark)' : '#b91c1c'};">${fmtMXN(c.profit)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAlerts(m) {
+      const container = document.getElementById("alertsContainer");
+      const recList = document.getElementById("recommendationsList");
+      container.innerHTML = "";
+      recList.innerHTML = "";
+
+      const alerts = [];
+      const recs = [];
+
+      if (m.count === 0) {
+        alerts.push({
+          type: "warn",
+          title: "Sin registros en el rango seleccionado",
+          text: "No hay datos diarios para evaluar. Ajusta el filtro de fechas o registra una nueva ordeña."
+        });
+      } else {
+        if (m.dailySeries.length >= 6) {
+          const mid = Math.floor(m.dailySeries.length / 2);
+          const firstHalf = m.dailySeries.slice(0, mid);
+          const secondHalf = m.dailySeries.slice(mid);
+
+          const avgFirst = firstHalf.reduce((s, d) => s + d.liters, 0) / firstHalf.length;
+          const avgSecond = secondHalf.reduce((s, d) => s + d.liters, 0) / secondHalf.length;
+          const pctChange = avgFirst > 0 ? ((avgSecond - avgFirst) / avgFirst) * 100 : 0;
+
+          const cplFirst = firstHalf.reduce((s, d) => s + d.cost, 0) / firstHalf.reduce((s, d) => s + d.liters, 0);
+          const cplSecond = secondHalf.reduce((s, d) => s + d.cost, 0) / secondHalf.reduce((s, d) => s + d.liters, 0);
+          const cplChange = cplFirst > 0 ? ((cplSecond - cplFirst) / cplFirst) * 100 : 0;
+
+          if (pctChange <= -3) {
+            alerts.push({
+              type: "warn",
+              title: `Disminución de producción detectada (${fmtNum(pctChange, 2)}%)`,
+              text: `El promedio diario pasó de ${fmtNum(avgFirst, 2)} L/día en la primera mitad del periodo a ${fmtNum(avgSecond, 2)} L/día en la segunda mitad.`
+            });
+            recs.push("Revisar la ración energética y el suministro de agua fresca en los días más cálidos para sostener el volumen diario.");
+          } else {
+            alerts.push({
+              type: "ok",
+              title: `Estabilidad productiva (${pctChange >= 0 ? "+" : ""}${fmtNum(pctChange, 2)}%)`,
+              text: `El hato mantiene un ritmo diario promedio de ${fmtNum(m.avgDailyHerd, 2)} L/día en los ${m.daysCount} días analizados.`
+            });
+          }
+
+          if (cplChange >= 3) {
+            alerts.push({
+              type: "danger",
+              title: `Incremento en costo de producción por litro (+${fmtNum(cplChange, 2)}%)`,
+              text: `El costo unitario subió de $${fmtNum(cplFirst, 2)} a $${fmtNum(cplSecond, 2)} MXN/L debido a menor dilución de gastos fijos y alimento.`
+            });
+            recs.push("Ajustar la cantidad de concentrado por vaca en función de los litros reales producidos y negociar compras por volumen de alimento.");
+          }
+        }
+
+        const activeCows = m.cowStats.filter(c => c.count > 0);
+        if (activeCows.length >= 2) {
+          const sortedProd = [...activeCows].sort((a, b) => b.liters - a.liters);
+          const best = sortedProd[0];
+          const worst = sortedProd[sortedProd.length - 1];
+          const diffPct = worst.liters > 0 ? ((best.liters - worst.liters) / worst.liters) * 100 : 0;
+          const diffCpl = worst.costPerLiter - best.costPerLiter;
+
+          if (diffPct >= 15) {
+            alerts.push({
+              type: "warn",
+              title: `Brecha productiva importante entre ejemplares (${fmtNum(diffPct, 1)}%)`,
+              text: `${best.vaca} produce ${fmtNum(best.liters, 1)} L ($${fmtNum(best.costPerLiter, 2)} MXN/L), mientras ${worst.vaca} registra ${fmtNum(worst.liters, 1)} L ($${fmtNum(worst.costPerLiter, 2)} MXN/L; +$${fmtNum(diffCpl, 2)} MXN/L más caro).`
+            });
+            recs.push(`Diferenciar la dosificación de alimento entre ${best.vaca} (alto rendimiento) y ${worst.vaca} (menor volumen) para mejorar el margen por litro.`);
+          }
+        }
+
+        if (salePrice <= m.costPerLiter) {
+          alerts.push({
+            type: "danger",
+            title: "Alerta crítica de rentabilidad",
+            text: `El precio de venta ($${fmtNum(salePrice, 2)} MXN/L) no cubre el costo de producción ($${fmtNum(m.costPerLiter, 2)} MXN/L).`
+          });
+        } else if (m.marginPct < 30) {
+          alerts.push({
+            type: "warn",
+            title: `Margen bruto ajustado (${fmtNum(m.marginPct, 1)}%)`,
+            text: `La utilidad por litro es de $${fmtNum(salePrice - m.costPerLiter, 2)} MXN/L. Vigila el gasto de alimentación.`
+          });
+        }
+      }
+
+      if (recs.length === 0) {
+        recs.push("Mantener el registro diario puntual al cierre de cada ordeña para detectar desviaciones de costo por litro oportunamente.");
+        recs.push("Monitorear el peso de alimento frente a los litros obtenidos para conservar una conversión cercana o superior a 2.0 L por kg de alimento.");
+      }
+
+      alerts.forEach(a => {
+        const div = document.createElement("div");
+        div.className = "alert-item" + (a.type === "warn" ? " warn" : a.type === "danger" ? " danger" : "");
+        div.innerHTML = `<strong>${a.title}</strong><span>${a.text}</span>`;
+        container.appendChild(div);
+      });
+
+      recs.forEach(txt => {
+        const li = document.createElement("li");
+        li.textContent = txt;
+        recList.appendChild(li);
+      });
+    }
+
+    function drawCowBarChart(m) {
+      const canvas = document.getElementById("cowBarCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 58, padR = 20, padT = 28, padB = 46;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const data = m.cowStats;
+      const maxVal = Math.max(100, ...data.map(d => d.liters)) * 1.15;
+
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "right";
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        const val = maxVal * (1 - i / 4);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(Math.round(val).toLocaleString("es-MX") + " L", padL - 6, y + 4);
+      }
+
+      const slotW = plotW / data.length;
+      const barW = Math.min(64, slotW * 0.56);
+
+      data.forEach((item, idx) => {
+        const barH = maxVal > 0 ? (item.liters / maxVal) * plotH : 0;
+        const x = padL + idx * slotW + (slotW - barW) / 2;
+        const y = padT + plotH - barH;
+
+        ctx.fillStyle = COW_COLORS[item.vaca] || "#1b6b3a";
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]) : ctx.rect(x, y, barW, barH);
+        ctx.fill();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`${fmtNum(item.liters, 0)} L`, x + barW / 2, y - 14);
+        ctx.fillStyle = "#1b6b3a";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(`$${fmtNum(item.costPerLiter, 2)}/L`, x + barW / 2, y - 3);
+
+        ctx.fillStyle = "#1f2937";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(item.vaca, x + barW / 2, padT + plotH + 18);
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(`${fmtNum(item.avgDaily, 1)} L/d`, x + barW / 2, padT + plotH + 33);
+      });
+    }
+
+    function drawDailyLineChart(m) {
+      const canvas = document.getElementById("dailyLineCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const series = m.dailySeries;
+      if (series.length === 0) {
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("No hay datos diarios para graficar.", W / 2, H / 2);
+        return;
+      }
+
+      const padL = 54, padR = 20, padT = 22, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = series.map(d => d.liters);
+      const minV = Math.max(0, Math.min(...vals) * 0.9);
+      const maxV = Math.max(10, Math.max(...vals) * 1.08);
+      const span = maxV - minV || 1;
+
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "right";
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        const v = maxV - (span * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(v.toFixed(1) + " L", padL - 6, y + 4);
+      }
+
+      ctx.beginPath();
+      series.forEach((pt, idx) => {
+        const x = padL + (series.length === 1 ? plotW / 2 : (idx / (series.length - 1)) * plotW);
+        const y = padT + plotH - ((pt.liters - minV) / span) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(padL + (series.length === 1 ? plotW / 2 : plotW), padT + plotH);
+      ctx.lineTo(padL + (series.length === 1 ? plotW / 2 : 0), padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(46, 139, 87, 0.14)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.strokeStyle = "#14532d";
+      ctx.lineWidth = 2.2;
+      series.forEach((pt, idx) => {
+        const x = padL + (series.length === 1 ? plotW / 2 : (idx / (series.length - 1)) * plotW);
+        const y = padT + plotH - ((pt.liters - minV) / span) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      if (series.length <= 35) {
+        ctx.fillStyle = "#1b6b3a";
+        series.forEach((pt, idx) => {
+          const x = padL + (series.length === 1 ? plotW / 2 : (idx / (series.length - 1)) * plotW);
+          const y = padT + plotH - ((pt.liters - minV) / span) * plotH;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      ctx.fillStyle = "#4b5563";
+      ctx.font = "10.5px sans-serif";
+      ctx.textAlign = "center";
+      const step = Math.max(1, Math.floor((series.length - 1) / 5));
+      for (let i = 0; i < series.length; i += step) {
+        const x = padL + (series.length === 1 ? plotW / 2 : (i / (series.length - 1)) * plotW);
+        ctx.fillText(series[i].fecha, x, padT + plotH + 20);
+      }
+    }
+
+    function renderRecordsTable(filtered) {
+      const sorted = [...filtered].sort((a, b) => {
+        const cmp = b.fecha.localeCompare(a.fecha);
+        return cmp !== 0 ? cmp : a.vaca.localeCompare(b.vaca);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const slice = sorted.slice(startIdx, startIdx + pageSize);
+
+      const tbody = document.getElementById("recordsTableBody");
+      tbody.innerHTML = "";
+
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--text-muted); padding:1rem;">No se encontraron registros con los filtros aplicados.</td></tr>`;
+      } else {
+        slice.forEach(r => {
+          const cTotal = r.costoAlimento + r.otrosCostos;
+          const cpl = r.litros > 0 ? cTotal / r.litros : 0;
+          const rev = r.litros * salePrice;
+          const profit = rev - cTotal;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${r.fecha}</td>
+            <td><strong>${r.vaca}</strong></td>
+            <td class="num">${fmtNum(r.litros, 2)}</td>
+            <td class="num">${fmtNum(r.alimentoKg, 2)}</td>
+            <td class="num">$${fmtNum(r.costoAlimento, 2)}</td>
+            <td class="num">$${fmtNum(r.otrosCostos, 2)}</td>
+            <td class="num"><strong>$${fmtNum(cTotal, 2)}</strong></td>
+            <td class="num">$${fmtNum(cpl, 2)}</td>
+            <td class="num">$${fmtNum(rev, 2)}</td>
+            <td class="num" style="font-weight:700; color:${profit >= 0 ? 'var(--green-dark)' : '#b91c1c'};">$${fmtNum(profit, 2)}</td>
+            <td>
+              <button type="button" class="btn btn-edit" onclick="startEditRecord(${r.id})">Editar</button>
+              <button type="button" class="btn btn-danger" onclick="deleteRecord(${r.id})">Eliminar</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const fromItem = sorted.length === 0 ? 0 : startIdx + 1;
+      const toItem = Math.min(sorted.length, startIdx + pageSize);
+      document.getElementById("pageInfo").textContent = `Mostrando ${fromItem}–${toItem} de ${sorted.length} registros (Página ${currentPage} de ${totalPages})`;
+      document.getElementById("btnPrevPage").disabled = currentPage <= 1;
+      document.getElementById("btnNextPage").disabled = currentPage >= totalPages;
+    }
+
+    function refreshDashboard() {
+      const filtered = getFilteredRecords();
+      const metrics = computeMetrics(filtered);
+      renderKPIs(metrics);
+      renderCowSummary(metrics);
+      renderAlerts(metrics);
+      drawCowBarChart(metrics);
+      drawDailyLineChart(metrics);
+      renderRecordsTable(filtered);
+    }
+
+    function showFormMessage(text, isError = false) {
+      const box = document.getElementById("formMessage");
+      box.textContent = text;
+      box.className = "msg-box " + (isError ? "msg-error" : "msg-success");
+    }
+
+    function resetFormMode() {
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("formTitle").textContent = "Registrar Producción Diaria";
+      document.getElementById("btnSubmitForm").textContent = "Guardar registro";
+      document.getElementById("btnCancelEdit").style.display = "none";
+      document.getElementById("editModeBadge").style.display = "none";
+      document.getElementById("inputLiters").value = "";
+      document.getElementById("inputFeedKg").value = "";
+      document.getElementById("inputFeedCost").value = "";
+      document.getElementById("inputOtherCost").value = "";
+    }
+
+    window.startEditRecord = function(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+
+      document.getElementById("editIndex").value = String(id);
+      document.getElementById("inputCow").value = rec.vaca;
+      document.getElementById("inputDate").value = rec.fecha;
+      document.getElementById("inputLiters").value = rec.litros;
+      document.getElementById("inputFeedKg").value = rec.alimentoKg;
+      document.getElementById("inputFeedCost").value = rec.costoAlimento;
+      document.getElementById("inputOtherCost").value = rec.otrosCostos;
+
+      document.getElementById("formTitle").textContent = `Modificar Registro (${rec.vaca} · ${rec.fecha})`;
+      document.getElementById("btnSubmitForm").textContent = "Actualizar registro";
+      document.getElementById("btnCancelEdit").style.display = "inline-block";
+      document.getElementById("editModeBadge").style.display = "inline-block";
+      document.getElementById("formMessage").className = "msg-box";
+      document.getElementById("recordForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.deleteRecord = function(id) {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const target = records[idx];
+      if (!confirm(`¿Deseas eliminar el registro de ${target.vaca} del día ${target.fecha}?`)) return;
+      records.splice(idx, 1);
+      saveState();
+      refreshDashboard();
+      showFormMessage(`Registro de ${target.vaca} (${target.fecha}) eliminado correctamente.`, false);
+    };
+
+    document.getElementById("recordForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const editId = parseInt(document.getElementById("editIndex").value, 10);
+      const vaca = document.getElementById("inputCow").value;
+      const fecha = document.getElementById("inputDate").value;
+      const litros = parseFloat(document.getElementById("inputLiters").value);
+      const alimentoKg = parseFloat(document.getElementById("inputFeedKg").value);
+      const costoAlimento = parseFloat(document.getElementById("inputFeedCost").value);
+      const otrosCostos = parseFloat(document.getElementById("inputOtherCost").value);
+
+      if (!COWS.includes(vaca)) {
+        showFormMessage("Error: Selecciona una vaca válida (Vaca 01 a Vaca 04).", true);
+        return;
+      }
+      if (!fecha) {
+        showFormMessage("Error: Debes ingresar una fecha válida para el registro.", true);
+        return;
+      }
+      if (isNaN(litros) || litros <= 0) {
+        showFormMessage("Error: Los litros de leche producidos deben ser un número positivo mayor a cero.", true);
+        return;
+      }
+      if (isNaN(alimentoKg) || alimentoKg <= 0) {
+        showFormMessage("Error: El alimento consumido en kg debe ser un número positivo mayor a cero.", true);
+        return;
+      }
+      if (isNaN(costoAlimento) || costoAlimento <= 0) {
+        showFormMessage("Error: El costo del alimento en MXN debe ser un número positivo mayor a cero.", true);
+        return;
+      }
+      if (isNaN(otrosCostos) || otrosCostos <= 0) {
+        showFormMessage("Error: Los otros costos operativos en MXN deben ser un número positivo mayor a cero.", true);
+        return;
+      }
+
+      if (editId !== -1) {
+        const idx = records.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          records[idx] = { id: editId, fecha, vaca, litros, alimentoKg, costoAlimento, otrosCostos };
+          saveState();
+          resetFormMode();
+          refreshDashboard();
+          showFormMessage(`Registro actualizado: ${vaca} (${fecha}) con ${fmtNum(litros, 2)} L.`, false);
+        }
+      } else {
+        const nextId = records.length > 0 ? Math.max(...records.map(r => r.id)) + 1 : 1;
+        records.push({ id: nextId, fecha, vaca, litros, alimentoKg, costoAlimento, otrosCostos });
+        saveState();
+        resetFormMode();
+        currentPage = 1;
+        refreshDashboard();
+        showFormMessage(`Nuevo registro guardado: ${vaca} (${fecha}) · ${fmtNum(litros, 2)} L registrados.`, false);
+      }
+    });
+
+    document.getElementById("btnCancelEdit").addEventListener("click", function() {
+      resetFormMode();
+      document.getElementById("formMessage").className = "msg-box";
+    });
+
+    document.getElementById("salePriceInput").addEventListener("input", function() {
+      const val = parseFloat(this.value);
+      if (!isNaN(val) && val > 0) {
+        salePrice = val;
+        saveState();
+        refreshDashboard();
+      }
+    });
+
+    document.getElementById("filterCow").addEventListener("change", () => { currentPage = 1; refreshDashboard(); });
+    document.getElementById("filterStart").addEventListener("change", () => { document.getElementById("quickPeriod").value = "ALL"; currentPage = 1; refreshDashboard(); });
+    document.getElementById("filterEnd").addEventListener("change", () => { document.getElementById("quickPeriod").value = "ALL"; currentPage = 1; refreshDashboard(); });
+
+    document.getElementById("quickPeriod").addEventListener("change", function() {
+      const val = this.value;
+      const startEl = document.getElementById("filterStart");
+      const endEl = document.getElementById("filterEnd");
+      if (records.length === 0) return;
+
+      const sortedDates = [...new Set(records.map(r => r.fecha))].sort();
+      const maxD = sortedDates[sortedDates.length - 1];
+
+      if (val === "ALL") {
+        startEl.value = "";
+        endEl.value = "";
+      } else if (val === "LAST7") {
+        const idx = Math.max(0, sortedDates.length - 7);
+        startEl.value = sortedDates[idx];
+        endEl.value = maxD;
+      } else if (val === "LAST30") {
+        const idx = Math.max(0, sortedDates.length - 30);
+        startEl.value = sortedDates[idx];
+        endEl.value = maxD;
+      } else if (val === "Q1") {
+        startEl.value = "2026-01-01";
+        endEl.value = "2026-03-31";
+      } else if (val === "Q2") {
+        startEl.value = "2026-04-01";
+        endEl.value = "2026-06-30";
+      }
+      currentPage = 1;
+      refreshDashboard();
+    });
+
+    document.getElementById("btnClearFilters").addEventListener("click", function() {
+      document.getElementById("filterCow").value = "TODAS";
+      document.getElementById("filterStart").value = "";
+      document.getElementById("filterEnd").value = "";
+      document.getElementById("quickPeriod").value = "ALL";
+      currentPage = 1;
+      refreshDashboard();
+    });
+
+    document.getElementById("btnPrevPage").addEventListener("click", function() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderRecordsTable(getFilteredRecords());
+      }
+    });
+
+    document.getElementById("btnNextPage").addEventListener("click", function() {
+      currentPage++;
+      renderRecordsTable(getFilteredRecords());
+    });
+
+    document.getElementById("btnResetDemo").addEventListener("click", function() {
+      if (!confirm("¿Restaurar los 632 registros demostrativos originales y el precio de $12.50 MXN/L?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PRICE_KEY);
+      salePrice = 12.50;
+      loadState();
+      resetFormMode();
+      document.getElementById("filterCow").value = "TODAS";
+      document.getElementById("filterStart").value = "";
+      document.getElementById("filterEnd").value = "";
+      document.getElementById("quickPeriod").value = "ALL";
+      currentPage = 1;
+      refreshDashboard();
+      showFormMessage("Datos demostrativos originales restaurados correctamente.", false);
+    });
+
+    loadState();
+    document.getElementById("inputDate").value = "2026-06-08";
+    refreshDashboard();
+  </script>
+</body>
+</html>
